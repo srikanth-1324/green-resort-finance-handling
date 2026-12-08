@@ -1,0 +1,245 @@
+'use client'
+
+import { useEffect, useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { supabase } from '@/lib/supabase'
+import { useAuthStore, useTransactionStore, useProfileStore } from '@/lib/store'
+import { Transaction, DailySummary, UserProfile } from '@/lib/types'
+import DashboardLayout from '@/components/DashboardLayout'
+import DashboardHeader from '@/components/dashboard/DashboardHeader'
+import BalanceCards from '@/components/dashboard/BalanceCards'
+import TransactionForm from '@/components/dashboard/TransactionForm'
+import TransactionList from '@/components/dashboard/TransactionList'
+import DailySummarySection from '@/components/dashboard/DailySummarySection'
+import ChartsSection from '@/components/dashboard/ChartsSection'
+import { format } from 'date-fns'
+
+export default function DashboardPage() {
+  const router = useRouter()
+  const { user, setUser, loading, setLoading } = useAuthStore()
+  const { transactions, selectedDate, setTransactions, setSelectedDate, setDailySummary } = useTransactionStore()
+  const { profile, setProfile } = useProfileStore()
+  const [mounted, setMounted] = useState(false)
+  const [dashboardLoading, setDashboardLoading] = useState(true)
+  const [openingBalance, setOpeningBalance] = useState(0)
+  const [showForm, setShowForm] = useState(false)
+
+  useEffect(() => {
+    setMounted(true)
+    checkAuthAndLoadData()
+  }, [])
+
+  useEffect(() => {
+    if (selectedDate && transactions.length > 0) {
+      loadDailySummary()
+    }
+  }, [transactions, selectedDate])
+
+  const checkAuthAndLoadData = async () => {
+    try {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser()
+
+      if (!user) {
+        router.push('/auth/login')
+        return
+      }
+
+      // Check if email is verified
+      if (!user.email_confirmed_at) {
+        router.push(`/auth/verify-email?email=${encodeURIComponent(user.email || '')}`)
+        return
+      }
+
+      setUser(user)
+
+      // Load user profile
+      const { data: profileData, error: profileError } = await supabase
+        .from('user_profiles')
+        .select('*')
+        .eq('id', user.id)
+        .single()
+
+      if (!profileError && profileData) {
+        setProfile(profileData as UserProfile)
+      }
+
+      // Load transactions for selected date
+      await loadTransactions(selectedDate)
+    } catch (error) {
+      console.error('Auth check error:', error)
+      router.push('/auth/login')
+    } finally {
+      setDashboardLoading(false)
+      setLoading(false)
+    }
+  }
+
+  const loadTransactions = async (date: string) => {
+    if (!user) return
+
+    try {
+      const { data, error } = await supabase
+        .from('transactions')
+        .select('*')
+        .eq('user_id', user.id)
+        .eq('date', date)
+        .order('created_at', { ascending: false })
+
+      if (error) throw error
+
+      setTransactions((data || []) as Transaction[])
+
+      // Calculate opening balance from previous day
+      const previousDate = new Date(date)
+      previousDate.setDate(previousDate.getDate() - 1)
+      const prevDateStr = format(previousDate, 'yyyy-MM-dd')
+
+      const { data: prevSummary } = await supabase
+        .from('daily_summary')
+        .select('closing_balance')
+        .eq('user_id', user.id)
+        .eq('date', prevDateStr)
+        .single()
+
+      setOpeningBalance(prevSummary?.closing_balance || 0)
+    } catch (error) {
+      console.error('Load transactions error:', error)
+    }
+  }
+
+  const loadDailySummary = async () => {
+    if (!user) return
+
+    try {
+      const totalIncome = transactions
+        .filter((t) => t.type === 'income')
+        .reduce((sum, t) => sum + t.amount, 0)
+
+      const totalExpenses = transactions
+        .filter((t) => t.type === 'expense')
+        .reduce((sum, t) => sum + t.amount, 0)
+
+      const closingBalance = openingBalance + totalIncome - totalExpenses
+
+      const { data: existingSummary } = await supabase
+        .from('daily_summary')
+        .select('*')
+        .eq('user_id', user.id)
+        .eq('date', selectedDate)
+        .single()
+
+      const summary: DailySummary = {
+        id: existingSummary?.id || crypto.randomUUID(),
+        user_id: user.id,
+        date: selectedDate,
+        opening_balance: openingBalance,
+        total_income: totalIncome,
+        total_expenses: totalExpenses,
+        closing_balance: closingBalance,
+        daily_remarks: existingSummary?.daily_remarks || null,
+        email_sent: existingSummary?.email_sent || false,
+        created_at: existingSummary?.created_at || new Date().toISOString(),
+      }
+
+      setDailySummary(summary)
+    } catch (error) {
+      console.error('Load daily summary error:', error)
+    }
+  }
+
+  const handleAddTransaction = async (data: any) => {
+    if (!user) return
+
+    try {
+      const transaction: Transaction = {
+        id: crypto.randomUUID(),
+        user_id: user.id,
+        amount: data.amount,
+        type: data.type,
+        particulars: data.particulars,
+        category: data.category || null,
+        remarks: data.remarks || null,
+        date: selectedDate,
+        day: format(new Date(selectedDate), 'EEEE'),
+        created_at: new Date().toISOString(),
+        timestamp: new Date().toISOString(),
+      }
+
+      const { error } = await supabase.from('transactions').insert([transaction])
+
+      if (error) throw error
+
+      await loadTransactions(selectedDate)
+      setShowForm(false)
+    } catch (error) {
+      console.error('Add transaction error:', error)
+      alert('Failed to add transaction')
+    }
+  }
+
+  const handleDateChange = async (date: string) => {
+    setSelectedDate(date)
+    await loadTransactions(date)
+  }
+
+  if (!mounted || loading || dashboardLoading) {
+    return (
+      <DashboardLayout user={user}>
+        <div className="flex items-center justify-center min-h-screen">
+          <div className="animate-pulse">
+            <div className="h-12 w-12 bg-primary-500 rounded-full"></div>
+          </div>
+        </div>
+      </DashboardLayout>
+    )
+  }
+
+  if (!user) {
+    return null
+  }
+
+  const totalIncome = transactions.filter((t) => t.type === 'income').reduce((sum, t) => sum + t.amount, 0)
+  const totalExpenses = transactions.filter((t) => t.type === 'expense').reduce((sum, t) => sum + t.amount, 0)
+  const closingBalance = openingBalance + totalIncome - totalExpenses
+
+  return (
+    <DashboardLayout user={user}>
+      <div className="space-y-6 pb-20">
+        {/* Header */}
+        <DashboardHeader onDateChange={handleDateChange} selectedDate={selectedDate} />
+
+        {/* Balance Cards */}
+        <BalanceCards
+          opening={openingBalance}
+          income={totalIncome}
+          expenses={totalExpenses}
+          closing={closingBalance}
+        />
+
+        {/* Add Transaction Button */}
+        <div className="flex gap-4">
+          <button
+            onClick={() => setShowForm(!showForm)}
+            className="btn-primary rounded-lg flex items-center gap-2"
+          >
+            {showForm ? '✕ Cancel' : '+ Add Entry'}
+          </button>
+        </div>
+
+        {/* Transaction Form */}
+        {showForm && <TransactionForm onSubmit={handleAddTransaction} />}
+
+        {/* Daily Summary */}
+        <DailySummarySection selectedDate={selectedDate} />
+
+        {/* Charts */}
+        <ChartsSection transactions={transactions} />
+
+        {/* Transaction List */}
+        <TransactionList transactions={transactions} selectedDate={selectedDate} onReload={() => loadTransactions(selectedDate)} />
+      </div>
+    </DashboardLayout>
+  )
+}
