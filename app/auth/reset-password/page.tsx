@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
 import { useAuthStore } from '@/lib/store'
+import PasswordInput from '@/components/PasswordInput'
 import { Lock, CheckCircle, AlertCircle, Loader } from 'lucide-react'
 
 export const dynamic = 'force-dynamic'
@@ -138,32 +139,28 @@ function ResetPasswordContent() {
               </div>
 
               {/* New Password */}
-              <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">New Password</label>
-                <input
-                  type="password"
-                  value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
-                  placeholder="••••••••"
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all duration-300 placeholder:text-gray-400"
-                  required
-                  disabled={loading}
-                />
-              </div>
+              <PasswordInput
+                id="newPassword"
+                name="newPassword"
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                label="New Password"
+                required
+                disabled={loading}
+                placeholder="••••••••"
+              />
 
               {/* Confirm Password */}
-              <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">Confirm Password</label>
-                <input
-                  type="password"
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  placeholder="••••••••"
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all duration-300 placeholder:text-gray-400"
-                  required
-                  disabled={loading}
-                />
-              </div>
+              <PasswordInput
+                id="confirmPassword"
+                name="confirmPassword"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                label="Confirm Password"
+                required
+                disabled={loading}
+                placeholder="••••••••"
+              />
 
               {/* Password Requirements */}
               <div className="p-3 bg-secondary-50 border border-secondary-200 rounded-lg">
