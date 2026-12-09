@@ -41,10 +41,13 @@ export default function VerifyEmailPage() {
     setResendSuccess(false)
 
     try {
-      // Use resendEmailOtp to send verification email
-      const { error } = await supabase.auth.resendEmailOtp({
+      // Use resend to send verification email
+      const { error } = await supabase.auth.resend({
+        type: 'signup',
         email: email,
-        type: 'signup'
+        options: {
+          emailRedirectTo: `${process.env.NEXT_PUBLIC_APP_URL}/auth/callback?next=/dashboard`,
+        }
       })
 
       if (error) throw error
