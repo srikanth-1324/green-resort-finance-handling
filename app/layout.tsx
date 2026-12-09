@@ -5,6 +5,9 @@ export const metadata: Metadata = {
   title: 'Cash Flow Manager - Resort Accounting System',
   description: 'Complete cash flow management system for resort accounting with daily summaries, expense tracking, and reporting.',
   keywords: ['accounting', 'cash flow', 'resort', 'finance', 'expense tracking'],
+  icons: {
+    icon: '/favicon.svg',
+  },
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
