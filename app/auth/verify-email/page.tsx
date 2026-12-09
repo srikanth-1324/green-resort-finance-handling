@@ -41,7 +41,11 @@ export default function VerifyEmailPage() {
     setResendSuccess(false)
 
     try {
-      const { error } = await supabase.auth.resendIdentityConfirmationLink(email, 'signup')
+      // Use resendEmailOtp to send verification email
+      const { error } = await supabase.auth.resendEmailOtp({
+        email: email,
+        type: 'signup'
+      })
 
       if (error) throw error
 
