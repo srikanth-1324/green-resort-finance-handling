@@ -8,7 +8,13 @@ interface TransactionFormProps {
 }
 
 export default function TransactionForm({ onSubmit }: TransactionFormProps) {
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<{
+    type: string
+    amount: string | number
+    particulars: string
+    remarks: string
+    category: string
+  }>({
     type: 'expense',
     amount: '',
     particulars: '',

@@ -1,12 +1,14 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 import { useAuthStore } from '@/lib/store'
 import { CheckCircle, AlertCircle, Loader } from 'lucide-react'
 
-export default function CallbackPage() {
+export const dynamic = 'force-dynamic'
+
+function CallbackContent() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const { setUser } = useAuthStore()
@@ -100,5 +102,13 @@ export default function CallbackPage() {
         </div>
       </div>
     </div>
+  )
+}
+
+export default function CallbackPage() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <CallbackContent />
+    </Suspense>
   )
 }
