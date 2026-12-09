@@ -93,9 +93,9 @@ export default function Home() {
             <Link href="/auth/signup" className="px-8 py-3 btn-primary rounded-lg text-white text-lg">
               Start Free Trial
             </Link>
-            <button className="px-8 py-3 border-2 border-primary-600 text-primary-600 font-semibold rounded-lg hover:bg-primary-50 transition">
+            <Link href="#benefits" className="px-8 py-3 border-2 border-primary-600 text-primary-600 font-semibold rounded-lg hover:bg-primary-50 transition">
               Learn More
-            </button>
+            </Link>
           </div>
         </div>
 
@@ -151,10 +151,10 @@ export default function Home() {
         </div>
 
         {/* Benefits Section */}
-        <div className="mt-20 grid md:grid-cols-3 gap-8">
+        <div id="benefits" className="mt-20 grid md:grid-cols-3 gap-8">
           <div className="card p-8 animate-fadeInScale">
             <div className="text-4xl font-bold text-primary-600 mb-2">99.9%</div>
-            <p className="text-gray-600">Uptime guarantee with Supabase</p>
+            <p className="text-gray-600">Enterprise-grade uptime guarantee</p>
           </div>
           <div className="card p-8 animate-fadeInScale" style={{ animationDelay: '100ms' }}>
             <div className="text-4xl font-bold text-secondary-600 mb-2">24/7</div>
@@ -181,7 +181,7 @@ export default function Home() {
       {/* Footer */}
       <footer className="bg-gray-900 text-gray-300 py-8">
         <div className="max-w-7xl mx-auto px-4 text-center">
-          <p>&copy; 2024 CashFlow Pro. Built for resort accountants by developers who understand your needs.</p>
+          <p>&copy; 2026 CashFlow Pro. Built for resort accountants by developers who understand your needs.</p>
         </div>
       </footer>
     </div>
