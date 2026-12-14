@@ -211,8 +211,10 @@ export default function ExportPage() {
                     type="date"
                     value={endDate}
                     onChange={(e) => setEndDate(e.target.value)}
+                    max={format(new Date(), 'yyyy-MM-dd')}
                     className="input-field"
                   />
+                  <p className="text-xs text-gray-500 mt-1">📅 Can only select today or past dates</p>
                 </div>
               </div>
 

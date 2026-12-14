@@ -52,6 +52,10 @@ export default function ReportsPage() {
       let startDate, endDate
 
       switch (dateRange) {
+        case 'today':
+          startDate = today
+          endDate = today
+          break
         case 'week':
           startDate = startOfWeek(today)
           endDate = endOfWeek(today)
@@ -116,6 +120,7 @@ export default function ReportsPage() {
         <div className="card p-6">
           <div className="flex flex-wrap gap-3">
             {[
+              { value: 'today', label: 'Today' },
               { value: 'week', label: 'This Week' },
               { value: 'month', label: 'This Month' },
               { value: 'year', label: 'This Year' },
