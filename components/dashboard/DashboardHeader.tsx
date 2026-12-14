@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { Calendar, ChevronLeft, ChevronRight } from 'lucide-react'
 import { format, addDays, subDays } from 'date-fns'
+import { isToday } from '@/lib/utils/summaryCalculations'
 
 interface DashboardHeaderProps {
   selectedDate: string
@@ -11,6 +12,7 @@ interface DashboardHeaderProps {
 
 export default function DashboardHeader({ selectedDate, onDateChange }: DashboardHeaderProps) {
   const [showDatePicker, setShowDatePicker] = useState(false)
+  const today = format(new Date(), 'yyyy-MM-dd')
 
   const handlePreviousDay = () => {
     const newDate = format(subDays(new Date(selectedDate), 1), 'yyyy-MM-dd')
@@ -19,11 +21,13 @@ export default function DashboardHeader({ selectedDate, onDateChange }: Dashboar
 
   const handleNextDay = () => {
     const newDate = format(addDays(new Date(selectedDate), 1), 'yyyy-MM-dd')
-    onDateChange(newDate)
+    // Don't allow going past today
+    if (newDate <= today) {
+      onDateChange(newDate)
+    }
   }
 
   const handleToday = () => {
-    const today = format(new Date(), 'yyyy-MM-dd')
     onDateChange(today)
   }
 
@@ -33,6 +37,7 @@ export default function DashboardHeader({ selectedDate, onDateChange }: Dashboar
   }
 
   const displayDate = format(new Date(selectedDate), 'EEEE, MMMM d, yyyy')
+  const canGoNext = !isToday(selectedDate)
 
   return (
     <div className="card p-6 animate-slideInDown">
@@ -63,17 +68,24 @@ export default function DashboardHeader({ selectedDate, onDateChange }: Dashboar
 
             <button
               onClick={handleNextDay}
-              className="p-2 hover:bg-white rounded transition"
-              title="Next day"
+              disabled={!canGoNext}
+              className={`p-2 rounded transition ${
+                canGoNext ? 'hover:bg-white text-gray-600' : 'text-gray-300 cursor-not-allowed'
+              }`}
+              title={canGoNext ? 'Next day' : 'Cannot select future dates'}
             >
-              <ChevronRight size={20} className="text-gray-600" />
+              <ChevronRight size={20} />
             </button>
           </div>
 
           {/* Today Button */}
           <button
             onClick={handleToday}
-            className="px-4 py-2 bg-primary-100 text-primary-700 font-semibold rounded-lg hover:bg-primary-200 transition"
+            className={`px-4 py-2 font-semibold rounded-lg transition ${
+              isToday(selectedDate)
+                ? 'bg-primary-600 text-white'
+                : 'bg-primary-100 text-primary-700 hover:bg-primary-200'
+            }`}
           >
             Today
           </button>
@@ -84,6 +96,7 @@ export default function DashboardHeader({ selectedDate, onDateChange }: Dashboar
               type="date"
               value={selectedDate}
               onChange={handleDateSelect}
+              max={today}
               autoFocus
               className="input-field"
             />

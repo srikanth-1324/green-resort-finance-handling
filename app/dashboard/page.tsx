@@ -12,7 +12,16 @@ import TransactionForm from '@/components/dashboard/TransactionForm'
 import TransactionList from '@/components/dashboard/TransactionList'
 import DailySummarySection from '@/components/dashboard/DailySummarySection'
 import ChartsSection from '@/components/dashboard/ChartsSection'
+import SummaryTabs from '@/components/dashboard/SummaryTabs'
 import { format } from 'date-fns'
+import { 
+  SummaryPeriod, 
+  getDateRange, 
+  calculateSummary, 
+  isToday, 
+  isFuture,
+  SummaryData 
+} from '@/lib/utils/summaryCalculations'
 
 export default function DashboardPage() {
   const router = useRouter()
@@ -23,6 +32,13 @@ export default function DashboardPage() {
   const [dashboardLoading, setDashboardLoading] = useState(true)
   const [openingBalance, setOpeningBalance] = useState(0)
   const [showForm, setShowForm] = useState(false)
+  const [summaryPeriod, setSummaryPeriod] = useState<SummaryPeriod>('today')
+  const [summaryData, setSummaryData] = useState<SummaryData>({
+    income: 0,
+    expense: 0,
+    netChange: 0,
+    count: 0,
+  })
 
   useEffect(() => {
     setMounted(true)
@@ -34,6 +50,13 @@ export default function DashboardPage() {
       loadDailySummary()
     }
   }, [transactions, selectedDate])
+
+  useEffect(() => {
+    // Calculate summary for the selected period
+    const range = getDateRange(summaryPeriod)
+    const summary = calculateSummary(transactions, range.start, range.end)
+    setSummaryData(summary)
+  }, [summaryPeriod, transactions])
 
   const checkAuthAndLoadData = async () => {
     try {
@@ -181,6 +204,11 @@ export default function DashboardPage() {
   }
 
   const handleDateChange = async (date: string) => {
+    // Prevent selecting future dates
+    if (isFuture(date)) {
+      alert('Cannot select future dates')
+      return
+    }
     setSelectedDate(date)
     await loadTransactions(date)
   }
@@ -219,18 +247,38 @@ export default function DashboardPage() {
           closing={closingBalance}
         />
 
-        {/* Add Transaction Button */}
+        {/* Summary Tabs */}
+        <SummaryTabs 
+          period={summaryPeriod}
+          onPeriodChange={setSummaryPeriod}
+          data={summaryData}
+        />
+
+        {/* Add Transaction Button - Only for Today */}
         <div className="flex gap-4">
-          <button
-            onClick={() => setShowForm(!showForm)}
-            className="btn-primary rounded-lg flex items-center gap-2"
-          >
-            {showForm ? '✕ Cancel' : '+ Add Entry'}
-          </button>
+          {isToday(selectedDate) ? (
+            <button
+              onClick={() => setShowForm(!showForm)}
+              className="btn-primary rounded-lg flex items-center gap-2"
+            >
+              {showForm ? '✕ Cancel' : '+ Add Entry'}
+            </button>
+          ) : (
+            <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 flex items-center gap-2">
+              <span className="text-yellow-600 text-sm font-semibold">
+                ⚠️ Can only add entries for today
+              </span>
+            </div>
+          )}
         </div>
 
         {/* Transaction Form */}
-        {showForm && <TransactionForm onSubmit={handleAddTransaction} />}
+        {showForm && (
+          <TransactionForm 
+            onSubmit={handleAddTransaction}
+            selectedDate={selectedDate}
+          />
+        )}
 
         {/* Daily Summary */}
         <DailySummarySection selectedDate={selectedDate} />

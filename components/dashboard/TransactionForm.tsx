@@ -2,6 +2,8 @@
 
 import { useState } from 'react'
 import { Plus, X, Save } from 'lucide-react'
+import { format } from 'date-fns'
+import { isToday } from '@/lib/utils/summaryCalculations'
 
 interface TransactionEntry {
   id: string
@@ -15,9 +17,10 @@ interface TransactionEntry {
 
 interface TransactionFormProps {
   onSubmit: (data: any[]) => void
+  selectedDate: string
 }
 
-export default function TransactionForm({ onSubmit }: TransactionFormProps) {
+export default function TransactionForm({ onSubmit, selectedDate }: TransactionFormProps) {
   const [entries, setEntries] = useState<TransactionEntry[]>([
     {
       id: '1',
@@ -95,6 +98,12 @@ export default function TransactionForm({ onSubmit }: TransactionFormProps) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
 
+    // Validation: Can only add entries for today
+    if (!isToday(selectedDate)) {
+      alert('Can only add entries for today')
+      return
+    }
+
     if (!validateEntries()) return
 
     setLoading(true)
@@ -107,6 +116,7 @@ export default function TransactionForm({ onSubmit }: TransactionFormProps) {
           remarks: entry.remarks.trim() || null,
           category: entry.category.trim() || null,
           bank_account: entry.bank_account,
+          created_date: format(new Date(), 'yyyy-MM-dd'), // Set to today
         }))
       )
 
