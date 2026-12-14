@@ -70,17 +70,33 @@ export default function ExportPage() {
 
       // Sheet 1: Transactions
       const transactionData = (transactions as Transaction[]).map((t) => ({
-        Date: t.date,
+        'Transaction Date': t.date,
         'Day': t.day,
         'Type': t.type.toUpperCase(),
+        'Bank Account': t.bank_account === 'cash' ? 'Cash Account' : 'HDFC Account',
         'Particulars': t.particulars,
-        'Amount': t.amount,
-        'Remarks': t.remarks || '',
-        'Time': format(new Date(t.created_at), 'HH:mm:ss'),
+        'Amount': `₹${t.amount.toLocaleString('en-IN')}`,
+        'Created At': format(new Date(t.created_at), 'dd/MM/yyyy HH:mm:ss'),
+        'Modified At': t.modified_at ? format(new Date(t.modified_at), 'dd/MM/yyyy HH:mm:ss') : '-',
+        'Is Modified': t.is_modified ? 'Yes' : 'No',
+        'Remarks': t.remarks || '-',
+        'Category': t.category || '-',
       }))
 
       const ws1 = XLSX.utils.json_to_sheet(transactionData)
-      ws1['!cols'] = [{ wch: 12 }, { wch: 12 }, { wch: 10 }, { wch: 25 }, { wch: 12 }, { wch: 20 }, { wch: 12 }]
+      ws1['!cols'] = [
+        { wch: 15 }, // Transaction Date
+        { wch: 12 }, // Day
+        { wch: 10 }, // Type
+        { wch: 15 }, // Bank Account
+        { wch: 25 }, // Particulars
+        { wch: 12 }, // Amount
+        { wch: 20 }, // Created At
+        { wch: 20 }, // Modified At
+        { wch: 12 }, // Is Modified
+        { wch: 20 }, // Remarks
+        { wch: 15 }, // Category
+      ]
       XLSX.utils.book_append_sheet(workbook, ws1, 'Transactions')
 
       // Sheet 2: Daily Summaries
@@ -163,6 +179,9 @@ export default function ExportPage() {
                 <p className="font-semibold mb-2">📊 What's included in the export:</p>
                 <ul className="text-sm space-y-1">
                   <li>✓ All transactions (income & expenses)</li>
+                  <li>✓ Transaction creation date & time</li>
+                  <li>✓ Modification date & time (if edited)</li>
+                  <li>✓ Bank account for each transaction (Cash/HDFC)</li>
                   <li>✓ Daily summaries with remarks</li>
                   <li>✓ Summary statistics</li>
                   <li>✓ Complete audit trail with timestamps</li>

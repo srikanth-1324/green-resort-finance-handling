@@ -74,6 +74,8 @@ export default function TransactionList({ transactions, selectedDate, onReload, 
           particulars: editData.particulars.trim(),
           remarks: editData.remarks?.trim() || null,
           bank_account: editData.bank_account,
+          modified_at: new Date().toISOString(),
+          is_modified: true,
         })
         .eq('id', id)
 
@@ -250,11 +252,16 @@ export default function TransactionList({ transactions, selectedDate, onReload, 
                   // View Mode
                   <div className="transaction-row group">
                     <div className="flex-1">
-                      <div className="flex items-center gap-2 mb-1">
+                      <div className="flex items-center gap-2 mb-1 flex-wrap">
                         <span className="font-semibold text-gray-900">{transaction.particulars}</span>
                         <span className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded">
                           {getBankAccountIcon(transaction.bank_account)}
                         </span>
+                        {transaction.is_modified && (
+                          <span className="text-xs bg-yellow-100 text-yellow-700 px-2 py-1 rounded">
+                            ✏️ Modified
+                          </span>
+                        )}
                         {transaction.remarks && (
                           <span className="inline-flex items-center gap-1 text-gray-500 text-xs">
                             <MessageSquare size={14} />
@@ -262,6 +269,12 @@ export default function TransactionList({ transactions, selectedDate, onReload, 
                         )}
                       </div>
                       {transaction.remarks && <p className="text-sm text-gray-500">📝 {transaction.remarks}</p>}
+                      <div className="text-xs text-gray-500 mt-1">
+                        Created: {format(new Date(transaction.created_at), 'MMM d, yyyy HH:mm')}
+                        {transaction.is_modified && transaction.modified_at && (
+                          <> • Modified: {format(new Date(transaction.modified_at), 'MMM d, yyyy HH:mm')}</>
+                        )}
+                      </div>
                     </div>
                     <div className="text-right mr-4">
                       <p className="font-bold text-primary-600 text-lg">+ ₹{transaction.amount.toLocaleString('en-IN')}</p>
@@ -399,11 +412,16 @@ export default function TransactionList({ transactions, selectedDate, onReload, 
                   // View Mode
                   <div className="transaction-row group">
                     <div className="flex-1">
-                      <div className="flex items-center gap-2 mb-1">
+                      <div className="flex items-center gap-2 mb-1 flex-wrap">
                         <span className="font-semibold text-gray-900">{transaction.particulars}</span>
                         <span className="text-xs bg-orange-100 text-orange-700 px-2 py-1 rounded">
                           {getBankAccountIcon(transaction.bank_account)}
                         </span>
+                        {transaction.is_modified && (
+                          <span className="text-xs bg-yellow-100 text-yellow-700 px-2 py-1 rounded">
+                            ✏️ Modified
+                          </span>
+                        )}
                         {transaction.remarks && (
                           <span className="inline-flex items-center gap-1 text-gray-500 text-xs">
                             <MessageSquare size={14} />
@@ -411,6 +429,12 @@ export default function TransactionList({ transactions, selectedDate, onReload, 
                         )}
                       </div>
                       {transaction.remarks && <p className="text-sm text-gray-500">📝 {transaction.remarks}</p>}
+                      <div className="text-xs text-gray-500 mt-1">
+                        Created: {format(new Date(transaction.created_at), 'MMM d, yyyy HH:mm')}
+                        {transaction.is_modified && transaction.modified_at && (
+                          <> • Modified: {format(new Date(transaction.modified_at), 'MMM d, yyyy HH:mm')}</>
+                        )}
+                      </div>
                     </div>
                     <div className="text-right mr-4">
                       <p className="font-bold text-danger-600 text-lg">- ₹{transaction.amount.toLocaleString('en-IN')}</p>

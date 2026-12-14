@@ -11,6 +11,9 @@ export interface Transaction {
   bank_account: 'cash' | 'hdfc'
   created_at: string
   timestamp: string
+  created_date?: string
+  modified_at?: string
+  is_modified?: boolean
 }
 
 export interface DailySummary {
