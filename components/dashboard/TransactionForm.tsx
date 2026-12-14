@@ -5,22 +5,27 @@ import { Plus, X } from 'lucide-react'
 
 interface TransactionFormProps {
   onSubmit: (data: any) => void
+  initialData?: any
 }
 
-export default function TransactionForm({ onSubmit }: TransactionFormProps) {
+export default function TransactionForm({ onSubmit, initialData }: TransactionFormProps) {
   const [formData, setFormData] = useState<{
     type: string
     amount: string | number
     particulars: string
     remarks: string
     category: string
-  }>({
-    type: 'expense',
-    amount: '',
-    particulars: '',
-    remarks: '',
-    category: '',
-  })
+    bank_account: string
+  }>(
+    initialData || {
+      type: 'expense',
+      amount: '',
+      particulars: '',
+      remarks: '',
+      category: '',
+      bank_account: 'cash',
+    }
+  )
   const [loading, setLoading] = useState(false)
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
@@ -66,6 +71,7 @@ export default function TransactionForm({ onSubmit }: TransactionFormProps) {
         particulars: formData.particulars.trim(),
         remarks: formData.remarks.trim() || null,
         category: formData.category.trim() || null,
+        bank_account: formData.bank_account,
       })
       setFormData({
         type: 'expense',
@@ -73,6 +79,7 @@ export default function TransactionForm({ onSubmit }: TransactionFormProps) {
         particulars: '',
         remarks: '',
         category: '',
+        bank_account: 'cash',
       })
     } catch (error) {
       console.error('Submit error:', error)
@@ -113,6 +120,33 @@ export default function TransactionForm({ onSubmit }: TransactionFormProps) {
             </div>
           </div>
 
+          {/* Bank Account Selection */}
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-2">Bank Account</label>
+            <div className="flex gap-3">
+              {[
+                { value: 'cash', label: '💵 Cash Account' },
+                { value: 'axis', label: '🏦 Axis Account' },
+              ].map((account) => (
+                <label key={account.value} className="flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="radio"
+                    name="bank_account"
+                    value={account.value}
+                    checked={formData.bank_account === account.value}
+                    onChange={handleChange}
+                    className="w-4 h-4"
+                  />
+                  <span className={`font-semibold text-sm ${formData.bank_account === account.value ? 'text-primary-600' : 'text-gray-600'}`}>
+                    {account.label}
+                  </span>
+                </label>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {/* Amount */}
           <div>
             <label className="block text-sm font-semibold text-gray-700 mb-2">Amount (₹)</label>
@@ -164,7 +198,7 @@ export default function TransactionForm({ onSubmit }: TransactionFormProps) {
             className="flex-1 btn-primary rounded-lg py-3 font-semibold flex items-center justify-center gap-2"
           >
             <Plus size={20} />
-            {loading ? 'Adding...' : 'Add Entry'}
+            {loading ? (initialData ? 'Updating...' : 'Adding...') : (initialData ? 'Update Entry' : 'Add Entry')}
           </button>
         </div>
       </form>

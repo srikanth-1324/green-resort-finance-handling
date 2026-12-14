@@ -163,6 +163,7 @@ export default function DashboardPage() {
         remarks: data.remarks || null,
         date: selectedDate,
         day: format(new Date(selectedDate), 'EEEE'),
+        bank_account: data.bank_account || 'cash',
         created_at: new Date().toISOString(),
         timestamp: new Date().toISOString(),
       }

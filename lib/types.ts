@@ -8,6 +8,7 @@ export interface Transaction {
   remarks: string | null
   date: string
   day: string
+  bank_account: 'cash' | 'axis'
   created_at: string
   timestamp: string
 }
