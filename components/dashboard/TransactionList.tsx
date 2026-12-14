@@ -89,7 +89,7 @@ export default function TransactionList({ transactions, selectedDate, onReload, 
   }
 
   const getBankAccountIcon = (account: string) => {
-    return account === 'cash' ? '💵 Cash Account' : '🏦 Axis Account'
+    return account === 'cash' ? '💵 Cash Account' : '🏦 HDFC Account'
   }
 
   if (transactions.length === 0) {
@@ -182,7 +182,7 @@ export default function TransactionList({ transactions, selectedDate, onReload, 
                           <div className="flex gap-2">
                             {[
                               { value: 'cash', label: '💵' },
-                              { value: 'axis', label: '🏦' },
+                              { value: 'hdfc', label: '🏦' },
                             ].map((account) => (
                               <label key={account.value} className="flex items-center gap-1 text-sm cursor-pointer">
                                 <input
@@ -331,7 +331,7 @@ export default function TransactionList({ transactions, selectedDate, onReload, 
                           <div className="flex gap-2">
                             {[
                               { value: 'cash', label: '💵' },
-                              { value: 'axis', label: '🏦' },
+                              { value: 'hdfc', label: '🏦' },
                             ].map((account) => (
                               <label key={account.value} className="flex items-center gap-1 text-sm cursor-pointer">
                                 <input

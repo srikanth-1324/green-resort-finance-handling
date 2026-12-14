@@ -149,11 +149,11 @@ export default function DashboardPage() {
     }
   }
 
-  const handleAddTransaction = async (data: any) => {
+  const handleAddTransaction = async (dataArray: any[]) => {
     if (!user) return
 
     try {
-      const transaction: Transaction = {
+      const transactions: Transaction[] = dataArray.map((data) => ({
         id: crypto.randomUUID(),
         user_id: user.id,
         amount: data.amount,
@@ -166,9 +166,9 @@ export default function DashboardPage() {
         bank_account: data.bank_account || 'cash',
         created_at: new Date().toISOString(),
         timestamp: new Date().toISOString(),
-      }
+      }))
 
-      const { error } = await supabase.from('transactions').insert([transaction])
+      const { error } = await supabase.from('transactions').insert(transactions)
 
       if (error) throw error
 
@@ -176,7 +176,7 @@ export default function DashboardPage() {
       setShowForm(false)
     } catch (error) {
       console.error('Add transaction error:', error)
-      alert('Failed to add transaction')
+      alert('Failed to add transactions')
     }
   }
 
