@@ -40,23 +40,34 @@ export default function DashboardPage() {
     count: 0,
   })
 
+  const [allTransactions, setAllTransactions] = useState<Transaction[]>([])
+
   useEffect(() => {
     setMounted(true)
     checkAuthAndLoadData()
   }, [])
 
   useEffect(() => {
-    if (selectedDate && transactions.length > 0) {
+    if (selectedDate && transactions.length >= 0) {
+      loadDailySummary()
+    } else if (selectedDate) {
       loadDailySummary()
     }
   }, [transactions, selectedDate])
 
   useEffect(() => {
+    // When summary period changes, load all transactions for that period
+    loadAllTransactionsForPeriod()
+  }, [summaryPeriod])
+
+  useEffect(() => {
     // Calculate summary for the selected period
     const range = getDateRange(summaryPeriod)
-    const summary = calculateSummary(transactions, range.start, range.end)
+    // Use allTransactions if available (for week/month/year views), otherwise use current transactions
+    const transactionsToUse = allTransactions.length > 0 ? allTransactions : transactions
+    const summary = calculateSummary(transactionsToUse, range.start, range.end)
     setSummaryData(summary)
-  }, [summaryPeriod, transactions])
+  }, [summaryPeriod, transactions, allTransactions])
 
   const checkAuthAndLoadData = async () => {
     try {
@@ -129,6 +140,27 @@ export default function DashboardPage() {
       setOpeningBalance(prevSummary?.closing_balance || 0)
     } catch (error) {
       console.error('Load transactions error:', error)
+    }
+  }
+
+  const loadAllTransactionsForPeriod = async () => {
+    if (!user) return
+
+    try {
+      const range = getDateRange(summaryPeriod)
+      const { data, error } = await supabase
+        .from('transactions')
+        .select('*')
+        .eq('user_id', user.id)
+        .gte('date', range.start)
+        .lte('date', range.end)
+        .order('date', { ascending: false })
+
+      if (error) throw error
+
+      setAllTransactions((data || []) as Transaction[])
+    } catch (error) {
+      console.error('Load all transactions error:', error)
     }
   }
 

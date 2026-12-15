@@ -44,7 +44,7 @@ export default function SummaryTabs({ period, onPeriodChange, data }: SummaryTab
             <span className="text-2xl">💰</span>
           </div>
           <p className="text-3xl font-bold text-primary-600">₹{data.income.toLocaleString('en-IN')}</p>
-          <p className="text-xs text-gray-600 mt-1">{data.count} income entries</p>
+          <p className="text-xs text-gray-600 mt-1">{data.income > 0 ? 'Income generated' : '0 income entries'}</p>
         </div>
 
         {/* Total Expenses */}
@@ -54,7 +54,7 @@ export default function SummaryTabs({ period, onPeriodChange, data }: SummaryTab
             <span className="text-2xl">💸</span>
           </div>
           <p className="text-3xl font-bold text-danger-600">₹{data.expense.toLocaleString('en-IN')}</p>
-          <p className="text-xs text-gray-600 mt-1">{data.count} expense entries</p>
+          <p className="text-xs text-gray-600 mt-1">{data.expense > 0 ? 'Expenses incurred' : '0 expense entries'}</p>
         </div>
 
         {/* Net Change */}
@@ -82,7 +82,7 @@ export default function SummaryTabs({ period, onPeriodChange, data }: SummaryTab
             <span className="text-2xl">📊</span>
           </div>
           <p className="text-3xl font-bold text-blue-600">{data.count}</p>
-          <p className="text-xs text-gray-600 mt-1">Total entries</p>
+          <p className="text-xs text-gray-600 mt-1">{data.count === 1 ? '1 entry' : `${data.count} entries`}</p>
         </div>
       </div>
     </div>

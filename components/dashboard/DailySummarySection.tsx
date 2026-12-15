@@ -20,7 +20,7 @@ export default function DailySummarySection({ selectedDate }: DailySummarySectio
     if (dailySummary) {
       setRemarks(dailySummary.daily_remarks || '')
     }
-  }, [dailySummary])
+  }, [dailySummary, selectedDate]) // Re-run when selectedDate changes
 
   const handleSaveRemarks = async () => {
     if (!user || !dailySummary) return
