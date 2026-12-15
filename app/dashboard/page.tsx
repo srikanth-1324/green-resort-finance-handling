@@ -48,12 +48,10 @@ export default function DashboardPage() {
   }, [])
 
   useEffect(() => {
-    if (selectedDate && transactions.length >= 0) {
-      loadDailySummary()
-    } else if (selectedDate) {
-      loadDailySummary()
+    if (selectedDate) {
+      loadTransactions(selectedDate)
     }
-  }, [transactions, selectedDate])
+  }, [selectedDate])
 
   useEffect(() => {
     // When summary period changes, load all transactions for that period
@@ -137,7 +135,57 @@ export default function DashboardPage() {
         .eq('date', prevDateStr)
         .single()
 
-      setOpeningBalance(prevSummary?.closing_balance || 0)
+      const calculatedOpeningBalance = prevSummary?.closing_balance || 0
+      setOpeningBalance(calculatedOpeningBalance)
+
+      // Calculate and save daily summary immediately with the correct opening balance
+      const totalIncome = (data || [])
+        .filter((t: Transaction) => t.type === 'income')
+        .reduce((sum, t: Transaction) => sum + t.amount, 0)
+
+      const totalExpenses = (data || [])
+        .filter((t: Transaction) => t.type === 'expense')
+        .reduce((sum, t: Transaction) => sum + t.amount, 0)
+
+      const closingBalance = calculatedOpeningBalance + totalIncome - totalExpenses
+
+      const { data: existingSummary } = await supabase
+        .from('daily_summary')
+        .select('*')
+        .eq('user_id', user.id)
+        .eq('date', date)
+        .single()
+
+      const summary: DailySummary = {
+        id: existingSummary?.id || crypto.randomUUID(),
+        user_id: user.id,
+        date: date,
+        opening_balance: calculatedOpeningBalance,
+        total_income: totalIncome,
+        total_expenses: totalExpenses,
+        closing_balance: closingBalance,
+        daily_remarks: existingSummary?.daily_remarks || null,
+        email_sent: existingSummary?.email_sent || false,
+        created_at: existingSummary?.created_at || new Date().toISOString(),
+      }
+
+      setDailySummary(summary)
+
+      // Auto-save daily summary to database
+      await supabase
+        .from('daily_summary')
+        .upsert({
+          id: summary.id,
+          user_id: user.id,
+          date: date,
+          opening_balance: summary.opening_balance,
+          total_income: summary.total_income,
+          total_expenses: summary.total_expenses,
+          closing_balance: summary.closing_balance,
+          daily_remarks: summary.daily_remarks,
+          email_sent: summary.email_sent,
+          created_at: summary.created_at,
+        }, { onConflict: 'user_id,date' })
     } catch (error) {
       console.error('Load transactions error:', error)
     }
@@ -165,59 +213,9 @@ export default function DashboardPage() {
   }
 
   const loadDailySummary = async () => {
-    if (!user) return
-
-    try {
-      const totalIncome = transactions
-        .filter((t) => t.type === 'income')
-        .reduce((sum, t) => sum + t.amount, 0)
-
-      const totalExpenses = transactions
-        .filter((t) => t.type === 'expense')
-        .reduce((sum, t) => sum + t.amount, 0)
-
-      const closingBalance = openingBalance + totalIncome - totalExpenses
-
-      const { data: existingSummary } = await supabase
-        .from('daily_summary')
-        .select('*')
-        .eq('user_id', user.id)
-        .eq('date', selectedDate)
-        .single()
-
-      const summary: DailySummary = {
-        id: existingSummary?.id || crypto.randomUUID(),
-        user_id: user.id,
-        date: selectedDate,
-        opening_balance: openingBalance,
-        total_income: totalIncome,
-        total_expenses: totalExpenses,
-        closing_balance: closingBalance,
-        daily_remarks: existingSummary?.daily_remarks || null,
-        email_sent: existingSummary?.email_sent || false,
-        created_at: existingSummary?.created_at || new Date().toISOString(),
-      }
-
-      setDailySummary(summary)
-
-      // Auto-save daily summary to database whenever transactions change
-      await supabase
-        .from('daily_summary')
-        .upsert({
-          id: summary.id,
-          user_id: user.id,
-          date: selectedDate,
-          opening_balance: summary.opening_balance,
-          total_income: summary.total_income,
-          total_expenses: summary.total_expenses,
-          closing_balance: summary.closing_balance,
-          daily_remarks: summary.daily_remarks,
-          email_sent: summary.email_sent,
-          created_at: summary.created_at,
-        }, { onConflict: 'user_id,date' })
-    } catch (error) {
-      console.error('Load daily summary error:', error)
-    }
+    // Daily summary is now calculated and saved in loadTransactions
+    // This function is kept for backward compatibility but most logic moved to loadTransactions
+    // to ensure opening balance and daily summary are always in sync
   }
 
   const handleAddTransaction = async (dataArray: any[]) => {
