@@ -254,22 +254,14 @@ export default function DashboardPage() {
           data={summaryData}
         />
 
-        {/* Add Transaction Button - Only for Today */}
+        {/* Add Transaction Button - For Today and Past Dates */}
         <div className="flex gap-4">
-          {isToday(selectedDate) ? (
-            <button
-              onClick={() => setShowForm(!showForm)}
-              className="btn-primary rounded-lg flex items-center gap-2"
-            >
-              {showForm ? '✕ Cancel' : '+ Add Entry'}
-            </button>
-          ) : (
-            <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 flex items-center gap-2">
-              <span className="text-yellow-600 text-sm font-semibold">
-                ⚠️ Can only add entries for today
-              </span>
-            </div>
-          )}
+          <button
+            onClick={() => setShowForm(!showForm)}
+            className="btn-primary rounded-lg flex items-center gap-2"
+          >
+            {showForm ? '✕ Cancel' : '+ Add Entry'}
+          </button>
         </div>
 
         {/* Transaction Form */}

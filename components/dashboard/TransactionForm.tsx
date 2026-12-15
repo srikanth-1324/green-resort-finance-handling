@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { Plus, X, Save } from 'lucide-react'
 import { format } from 'date-fns'
-import { isToday } from '@/lib/utils/summaryCalculations'
+import { isFuture } from '@/lib/utils/summaryCalculations'
 
 interface TransactionEntry {
   id: string
@@ -98,9 +98,9 @@ export default function TransactionForm({ onSubmit, selectedDate }: TransactionF
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
 
-    // Validation: Can only add entries for today
-    if (!isToday(selectedDate)) {
-      alert('Can only add entries for today')
+    // Validation: Cannot add entries for future dates
+    if (isFuture(selectedDate)) {
+      alert('Cannot add entries for future dates')
       return
     }
 

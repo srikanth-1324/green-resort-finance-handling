@@ -5,6 +5,7 @@ import { supabase } from '@/lib/supabase'
 import { Transaction } from '@/lib/types'
 import { Trash2, Edit2, MessageSquare, Check, X } from 'lucide-react'
 import { format } from 'date-fns'
+import { isFuture } from '@/lib/utils/summaryCalculations'
 
 interface TransactionListProps {
   transactions: Transaction[]
@@ -19,6 +20,13 @@ export default function TransactionList({ transactions, selectedDate, onReload, 
   const [editData, setEditData] = useState<any>(null)
 
   const handleDelete = async (id: string) => {
+    // Prevent deleting future date transactions
+    const transaction = transactions.find(t => t.id === id)
+    if (transaction && isFuture(transaction.date)) {
+      alert('Cannot delete transactions for future dates')
+      return
+    }
+
     if (!confirm('Are you sure you want to delete this entry?')) return
 
     setDeleting(id)
@@ -54,6 +62,13 @@ export default function TransactionList({ transactions, selectedDate, onReload, 
   }
 
   const handleSaveEdit = async (id: string) => {
+    // Prevent editing future date transactions
+    const transaction = transactions.find(t => t.id === id)
+    if (transaction && isFuture(transaction.date)) {
+      alert('Cannot edit transactions for future dates')
+      return
+    }
+
     // Validation
     if (!editData.amount || editData.amount <= 0) {
       alert('Amount must be a positive number')
