@@ -167,6 +167,22 @@ export default function DashboardPage() {
       }
 
       setDailySummary(summary)
+
+      // Auto-save daily summary to database whenever transactions change
+      await supabase
+        .from('daily_summary')
+        .upsert({
+          id: summary.id,
+          user_id: user.id,
+          date: selectedDate,
+          opening_balance: summary.opening_balance,
+          total_income: summary.total_income,
+          total_expenses: summary.total_expenses,
+          closing_balance: summary.closing_balance,
+          daily_remarks: summary.daily_remarks,
+          email_sent: summary.email_sent,
+          created_at: summary.created_at,
+        }, { onConflict: 'user_id,date' })
     } catch (error) {
       console.error('Load daily summary error:', error)
     }

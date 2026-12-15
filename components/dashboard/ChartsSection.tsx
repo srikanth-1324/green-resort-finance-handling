@@ -13,9 +13,14 @@ export default function ChartsSection({ transactions }: ChartsSectionProps) {
   const totalExpense = transactions.filter((t) => t.type === 'expense').reduce((sum, t) => sum + t.amount, 0)
 
   const pieData = [
-    { name: 'Income', value: totalIncome },
-    { name: 'Expenses', value: totalExpense },
+    { name: 'Income', value: totalIncome, type: 'income' },
+    { name: 'Expenses', value: totalExpense, type: 'expense' },
   ].filter((item) => item.value > 0)
+
+  // Define colors based on type
+  const getColor = (type: string) => {
+    return type === 'income' ? '#22c55e' : '#ef4444' // green for income, red for expenses
+  }
 
   // Category breakdown
   const categoryData = transactions.reduce(
@@ -54,8 +59,9 @@ export default function ChartsSection({ transactions }: ChartsSectionProps) {
               fill="#8884d8"
               dataKey="value"
             >
-              <Cell fill="#22c55e" />
-              <Cell fill="#ef4444" />
+              {pieData.map((entry, index) => (
+                <Cell key={`cell-${index}`} fill={getColor(entry.type)} />
+              ))}
             </Pie>
             <Tooltip formatter={(value: any) => `₹${value.toLocaleString('en-IN')}`} />
           </PieChart>
